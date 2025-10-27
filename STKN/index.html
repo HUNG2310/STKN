@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cộng đồng TechPulse</title>
+    <style>
+        /* --- Cài đặt chung & Reset --- */
+        :root {
+            --primary-blue: #4a90e2;
+            --primary-purple-start: #a14cf0;
+            --primary-purple-end: #733ce6;
+            --light-gray-bg: #f0f2f5;
+            --white: #ffffff;
+            --text-dark: #222222;
+            --text-light: #666666;
+            --text-link: #4a90e2;
+            --border-color: #eeeeee;
+            --tag-hot-bg: #fef0f0;
+            --tag-hot-text: #d0021b;
+            --tag-review-bg: #fffbe6;
+            --tag-review-text: #f5a623;
+            --tag-sell-bg: #ebf8f3;
+            --tag-sell-text: #2e7d32;
+            --price-color: #d0021b;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-gray-bg);
+            color: var(--text-dark);
+            /* Thêm đệm ở dưới để thanh nav không che mất nội dung */
+            padding-bottom: 80px; 
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* --- Lớp bọc ngoài (Mô phỏng điện thoại) --- */
+        .mobile-container {
+            max-width: 450px; /* Giới hạn chiều rộng để giống điện thoại */
+            margin: 0 auto;
+            background-color: var(--white);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Header (Thanh trên cùng) --- */
+        .header-container {
+            background: linear-gradient(90deg, var(--primary-purple-start), var(--primary-purple-end));
+            color: var(--white);
+            padding: 15px;
+            position: sticky; /* Giữ header trên cùng khi cuộn */
+            top: 0;
+            z-index: 10;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 28px;
+            font-weight: 300;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .icon-btn.plus { font-size: 32px; font-weight: 300; }
+
+        .title {
+            text-align: center;
+        }
+        .title h1 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 600;
+        }
+        .title small {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* --- Thanh Thống kê --- */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            padding-top: 15px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-item strong {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .stat-item small {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* --- Thanh Filter (Tab) --- */
+        .filter-tabs {
+            display: flex;
+            overflow-x: auto; /* Cho phép cuộn ngang */
+            padding: 15px;
+            gap: 10px;
+            background-color: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 98px; /* Dính dưới header (chiều cao header-container ~98px) */
+            z-index: 9;
+        }
+        /* Ẩn thanh cuộn */
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            background-color: var(--light-gray-bg);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+            white-space: nowrap; /* Ngăn chữ xuống dòng */
+            cursor: pointer;
+        }
+        .tab.active {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* --- Khu vực Feed bài đăng --- */
+        .feed {
+            padding: 10px;
+            background-color: var(--light-gray-bg);
+        }
+
+        .post-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            /* box-shadow: 0 1px 3px rgba(0,0,0,0.05); */
+        }
+
+        /* --- Header của Card --- */
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            gap: 10px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--white);
+            font-weight: bold;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .avatar.blue { background-color: #4a90e2; }
+        .avatar.green { background-color: #50e3c2; }
+        .avatar.orange { background-color: #f5a623; }
+        .avatar.red { background-color: #d0021b; }
+
+        .post-info {
+            flex-grow: 1; /* Đẩy nút ... sang phải */
+        }
+        .post-info strong {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .post-info small {
+            font-size: 12px;
+            color: var(--text-light);
+            display: block; /* Cho xuống dòng */
+        }
+        .tag {
+            font-size: 10px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .tag.hot { background-color: var(--tag-hot-bg); color: var(--tag-hot-text); }
+        .tag.review { background-color: var(--tag-review-bg); color: var(--tag-review-text); }
+        .tag.sell { background-color: var(--tag-sell-bg); color: var(--tag-sell-text); }
+        .tag.help { background-color: var(--tag-hot-bg); color: var(--tag-hot-text); }
+
+        .options-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #aaa;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 5px;
+        }
+
+        /* --- Nội dung Card --- */
+        .post-content {
+            padding: 0 15px 15px;
+        }
+        .post-content h3 {
+            font-size: 18px;
+            margin: 0 0 10px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .post-content p {
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0 0 10px;
+            color: var(--text-dark);
+        }
+        .rating {
+            color: var(--tag-review-text);
+            font-size: 16px;
+        }
+        .rating small {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-left: 5px;
+        }
+        .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--price-color);
+            margin-top: 10px;
+        }
+
+        /* --- Footer của Card --- */
+        .post-footer {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 12px 15px;
+            border-top: 1px solid var(--light-gray-bg);
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .post-footer span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .post-footer.space-between {
+            justify-content: space-between;
+        }
+        .contact-btn {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* --- Thanh điều hướng dưới cùng (Bottom Nav) --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed; /* Cố định ở dưới đáy */
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--white);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 0;
+            /* Chỉ áp dụng cho .mobile-container */
+            max-width: 450px; 
+            margin: 0 auto;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 10px;
+            font-weight: 500;
+            flex-basis: 0; /* Cho các item có chiều rộng bằng nhau */
+            flex-grow: 1;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: var(--text-link);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+
+        <div class="header-container">
+            <header class="top-header">
+                <button class="icon-btn">&larr;</button>
+                <div class="title">
+                    <h1>Cộng đồng TechPulse</h1>
+                    <small>50,247 thành viên</small>
+                </div>
+                <button class="icon-btn plus">+</button>
+            </header>
+
+            <section class="stats-bar">
+                <div class="stat-item">
+                    <strong>1.2K</strong>
+                    <small>Bài viết hôm nay</small>
+                </div>
+                <div class="stat-item">
+                    <strong>850</strong>
+                    <small>Thành viên online</small>
+                </div>
+                <div class="stat-item">
+                    <strong>4.8</strong>
+                    <small>Đánh giá trung bình</small>
+                </div>
+            </section>
+        </div>
+
+        <section class="filter-tabs">
+            <button class="tab active">Tất cả</button>
+            <button class="tab">Tư vấn</button>
+            <button class="tab">Review</button>
+            <button class="tab">Mua bán</button>
+            <button class="tab">Sửa chữa</button>
+            <button class="tab">Tin tức</button>
+            <button class="tab">Hỏi đáp</button>
+        </section>
+
+        <main class="feed">
+
+            <article class="post-card">
+                <div class="post-header">
+                    <div class="avatar blue">M</div>
+                    <div class="post-info">
+                        <strong>Minh Tuấn</strong> <span class="tag hot">🔥 HOT</span>
+                        <small>2 giờ trước • 📌 Tư vấn</small>
+                    </div>
+                    <button class="options-btn">…</button>
+                </div>
+                <div class="post-content">
+                    <h3>Build gaming 25 triệu có nên chọn RTX 4070 Ti?</h3>
+                    <p>Mình đang phân vân giữa RTX 4070 Ti và RTX 4060 Ti cho build gaming. Chủ yếu chơi Cyberpunk, GTA V ở 1440p. Các bác tư vấn giúp em với!</p>
+                </div>
+                <div class="post-footer">
+                    <span>👍 24</span>
+                    <span>💬 18 bình luận</span>
+                    <span>↪️ Chia sẻ</span>
+                </div>
+            </article>
+
+            <article class="post-card">
+                <div class="post-header">
+                    <div class="avatar green">H</div>
+                    <div class="post-info">
+                        <strong>Hoàng Nam</strong> <span class="tag review">⭐ Review</span>
+                        <small>4 giờ trước • Review</small>
+                    </div>
+                    <button class="options-btn">…</button>
+                </div>
+                <div class="post-content">
+                    <h3>Review Samsung 980 Pro 1TB sau 6 tháng sử dụng</h3>
+                    <p>Tốc độ đọc/ghi ổn định, nhiệt độ không quá cao. Đáng đồng tiền bát gạo! 👍</p>
+                    <div class="rating">
+                        <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                        <small>(5/5)</small>
+                    </div>
+                </div>
+                <div class="post-footer">
+                    <span>👍 12</span>
+                    <span>💬 7 bình luận</span>
+                </div>
+            </article>
+
+            <article class="post-card">
+                <div class="post-header">
+                    <div class="avatar orange">L</div>
+                    <div class="post-info">
+                        <strong>Linh Đan</strong> <span class="tag sell">💰 Bán</span>
+                        <small>6 giờ trước • Mua bán</small>
+                    </div>
+                    <button class="options-btn">…</button>
+                </div>
+                <div class="post-content">
+                    <h3>Bán GTX 1660 Super còn bảo hành 8 tháng</h3>
+                    <p>Card còn mới 95%, chưa mining. Giá 4.2 triệu (có thương lượng). Liên hệ Zalo: 0901234567</p>
+                    <div class="price">4.200.000₫</div>
+                </div>
+                <div class="post-footer space-between">
+                    <div>
+                        <span>👍 8</span>
+                        <span>💬 5 bình luận</span>
+                    </div>
+                    <button class="contact-btn">Liên hệ</button>
+                </div>
+            </article>
+
+            <article class="post-card">
+                <div class="post-header">
+                    <div class="avatar red">T</div>
+                    <div class="post-info">
+                        <strong>Thành Đạt</strong> <span class="tag help">🆘 Cần giúp</span>
+                        <small>1 ngày trước • Sửa chữa</small>
+                    </div>
+                    <button class="options-btn">…</button>
+                </div>
+                <div class="post-content">
+                    <h3>Laptop bị tắt đột ngột khi chơi game</h3>
+                    <p>Laptop Dell Gaming G15 bị tắt nguồn đột ngột khi chơi game nặng. Có phải do quá nhiệt không các bác? Cần làm gì để khắc phục?</p>
+                </div>
+                <div class="post-footer">
+                    <span>👍 15</span>
+                    <span>💬 29 bình luận</span>
+                    <span>↪️ Chia sẻ</span>
+                </div>
+            </article>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <span class="icon">🏠</span>
+                <span class="label">Trang chủ</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">💰</span>
+                <span class="label">Mua bán</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🤖</span>
+                <span class="label">AI Chat</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🔧</span>
+                <span class="label">Sửa chữa</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">📦</span>
+                <span class="label">Sản phẩm</span>
+            </a>
+        </nav>
+
+    </div> </body>
+</html>

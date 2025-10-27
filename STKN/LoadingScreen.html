@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPulse Loading</title>
+    <style>
+        /* --- Cài đặt chung --- */
+        html, body {
+            height: 100%; /* Đảm bảo chiếm toàn bộ chiều cao */
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden; /* Ẩn thanh cuộn */
+        }
+
+        /* --- Màn hình chờ --- */
+        .splash-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Căn giữa theo chiều dọc */
+            align-items: center; /* Căn giữa theo chiều ngang */
+            height: 100%;
+            width: 100%;
+            background-color: #6a44a9; /* Màu tím nền */
+            color: #ffffff; /* Màu chữ trắng */
+            text-align: center;
+        }
+
+        /* --- Logo và Tiêu đề --- */
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Vỏ bọc icon (hình vuông mờ bo góc) */
+        .icon-wrapper {
+            width: 90px;
+            height: 90px;
+            background-color: rgba(255, 255, 255, 0.2); /* Màu trắng mờ */
+            border-radius: 20px; /* Bo góc */
+            display: grid;
+            place-items: center; /* Căn icon ngôi sao vào giữa */
+            margin-bottom: 20px;
+        }
+
+        /* Icon ngôi sao */
+        .star-icon {
+            font-size: 50px;
+            color: #ffffff;
+        }
+
+        /* Tên "TechPulse" */
+        .splash-screen h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Dòng chữ phụ */
+        .splash-screen p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8); /* Màu trắng hơi mờ */
+            margin: 5px 0 0 0;
+        }
+
+        /* --- Biểu tượng loading (xoay) --- */
+        .loader {
+            font-size: 30px;
+            color: #ffffff;
+            margin-top: 40px; /* Khoảng cách với nội dung bên trên */
+            
+            /* Animation xoay tròn */
+            animation: spin 2s linear infinite;
+        }
+
+        /* Định nghĩa animation 'spin' */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="splash-screen">
+        
+        <div class="logo-container">
+            <div class="icon-wrapper">
+                <span class="star-icon">&#9733;</span>
+            </div>
+            <h1>TechPulse</h1>
+            <p>Linh kiện & Sửa chữa</p>
+        </div>
+
+        <div class="loader">&#9881;</div>
+
+    </div>
+
+</body>
+</html>

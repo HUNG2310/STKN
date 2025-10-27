@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết Intel Core i7</title>
+    <style>
+        /* --- Biến màu & Cài đặt chung --- */
+        :root {
+            --primary-blue: #2979ff;
+            --light-blue-bg: #f0f5ff;
+            --text-dark: #222222;
+            --text-light: #666666;
+            --text-price: #2979ff;
+            --price-original: #999999;
+            --discount-bg: #ffebee;
+            --discount-text: #d0021b;
+            --star-yellow: #f5a623;
+            --spec-bg: #f7f8fa;
+            --bg-white: #ffffff;
+            --border-color: #eeeeee;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--spec-bg);
+        }
+
+        /* --- Vỏ bọc mô phỏng điện thoại --- */
+        .mobile-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Ngăn cuộn toàn bộ trang */
+        }
+
+        /* --- Header ứng dụng (chỉ có icon) --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            position: absolute; /* Nằm đè lên trên */
+            top: 0;
+            left: 0;
+            right: 0;
+            max-width: 450px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        /* --- Vùng nội dung chính (cho phép cuộn) --- */
+        .product-content {
+            flex-grow: 1; /* Lấp đầy không gian */
+            overflow-y: auto; /* Chỉ cuộn vùng này */
+        }
+
+        /* --- Thư viện ảnh sản phẩm --- */
+        .product-gallery {
+            padding-bottom: 15px;
+        }
+        .main-image-wrapper {
+            width: 100%;
+            height: 270px; /* Chiều cao cho ảnh chính */
+            background-color: var(--spec-bg);
+            display: grid;
+            place-items: center;
+        }
+        .main-image-wrapper .icon {
+            font-size: 100px;
+            color: #d0d8e0;
+        }
+        .thumbnail-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+        }
+        .thumb {
+            width: 56px;
+            height: 56px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            color: #aeb8c3;
+            background-color: var(--bg-white);
+            cursor: pointer;
+        }
+        .thumb.active {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 5px rgba(41, 121, 255, 0.3);
+            color: var(--primary-blue); /* Icon cũng active */
+        }
+
+        /* --- Thông tin cơ bản --- */
+        .product-info {
+            padding: 0 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .info-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-dark);
+        }
+        .rating {
+            flex-shrink: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: #f7f8fa;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .rating span { color: var(--star-yellow); }
+        
+        .description {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.5;
+            margin: 10px 0 15px;
+        }
+
+        /* --- Giá sản phẩm --- */
+        .product-pricing {
+            padding: 15px;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .price-current {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-price);
+        }
+        .price-original {
+            font-size: 14px;
+            color: var(--price-original);
+            text-decoration: line-through;
+        }
+        .discount-tag {
+            font-size: 12px;
+            font-weight: bold;
+            background-color: var(--discount-bg);
+            color: var(--discount-text);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        /* --- Thông số kỹ thuật --- */
+        .product-specs {
+            margin: 15px;
+            padding: 15px;
+            background-color: var(--spec-bg);
+            border-radius: 12px;
+        }
+        .product-specs h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+        .spec-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .spec-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .spec-list li:last-child {
+            border-bottom: none;
+        }
+        .spec-list li span {
+            color: var(--text-light);
+        }
+        .spec-list li strong {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        /* --- Chọn số lượng --- */
+        .product-quantity {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-quantity label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        .quantity-control button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-dark);
+            width: 40px;
+            height: 36px;
+            cursor: pointer;
+        }
+        .quantity-control span {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 0 10px;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        /* --- Footer (Nút Mua) --- */
+        .action-footer {
+            display: flex;
+            gap: 10px;
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-white);
+            flex-shrink: 0; /* Không co lại */
+            z-index: 5;
+        }
+        .btn {
+            flex: 1; /* Chia đều 2 nút */
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background-color: var(--light-blue-bg);
+            color: var(--primary-blue);
+        }
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--bg-white);
+        }
+
+        /* --- Thanh điều hướng dưới cùng --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 0;
+            flex-shrink: 0; /* Không co lại */
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 10px;
+            font-weight: 500;
+            flex-basis: 0;
+            flex-grow: 1;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <header class="app-header">
+            <button class="icon-btn">‹</button>
+            <div>
+                <button class="icon-btn">♡</button>
+                <button class="icon-btn" style="margin-left: 8px;">â†</button>
+            </div>
+        </header>
+
+        <main class="product-content">
+
+            <section class="product-gallery">
+                <div class="main-image-wrapper">
+                    <span class="icon">💻</span>
+                </div>
+                <div class="thumbnail-selector">
+                    <div class="thumb active">💻</div>
+                    <div class="thumb">ðŸ ¯</div> <div class="thumb">ðŸ”§</div> </div>
+            </section>
+
+            <section class="product-info">
+                <div class="info-header">
+                    <h2>Intel Core i7-13700K</h2>
+                    <div class="rating">
+                        <span>â­</span> 4.8 (1,245)
+                    </div>
+                </div>
+                <p class="description">Bộ xử lý Intel Core thế hệ 13 với 16 nhân, 24 luồng. Tốc độ base 3.4GHz, boost lên đến 5.4GHz.</p>
+            </section>
+
+            <section class="product-pricing">
+                <span class="price-current">12.500.000đ</span>
+                <span class="price-original">14.000.000đ</span>
+                <span class="discount-tag">-11%</span>
+            </section>
+
+            <section class="product-specs">
+                <h4>Thông số kỹ thuật</h4>
+                <ul class="spec-list">
+                    <li>
+                        <span>Số nhân:</span>
+                        <strong>16 nhân</strong>
+                    </li>
+                    <li>
+                        <span>Số luồng:</span>
+                        <strong>24 luồng</strong>
+                    </li>
+                    <li>
+                        <span>Tốc độ base:</span>
+                        <strong>3.4 GHz</strong>
+                    </li>
+                    <li>
+                        <span>Tốc độ boost:</span>
+                        <strong>5.4 GHz</strong>
+                    </li>
+                    <li>
+                        <span>Socket:</span>
+                        <strong>LGA 1700</strong>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="product-quantity">
+                <label>Số lượng:</label>
+                <div class="quantity-control">
+                    <button type="button">âˆ’</button>
+                    <span>1</span>
+                    <button type="button">+</button>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="action-footer">
+            <button class="btn btn-secondary">Thêm vào giỏ</button>
+            <button class="btn btn-primary">Mua ngay</button>
+        </footer>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item">
+                <span class="icon">ðŸ </span>
+                <span class="label">Trang chủ</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">ðŸ’°</span>
+                <span class="label">Mua bán</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">ðŸ¤–</span>
+                <span class="label">AI Chat</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">ðŸ”§</span>
+                <span class="label">Sửa chữa</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <span class="icon">ðŸ“¦</span>
+                <span class="label">Sản phẩm</span>
+            </a>
+        </nav>
+
+    </div> </body>
+</html>

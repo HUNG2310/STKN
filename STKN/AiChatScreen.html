@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBot AI Chat</title>
+    <style>
+        /* --- Biến màu & Cài đặt chung --- */
+        :root {
+            --primary-blue: #2979ff; /* Màu xanh của tin nhắn user & nút */
+            --bot-bg: #f0f2f5; /* Màu nền tin nhắn bot */
+            --bg-white: #ffffff;
+            --bg-body: #f7f8fa; /* Màu nền chat */
+            --text-dark: #222222;
+            --text-light: #666666;
+            --text-white: #ffffff;
+            --border-color: #eeeeee;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+        }
+
+        /* --- Vỏ bọc mô phỏng điện thoại --- */
+        .mobile-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header ứng dụng --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0; /* Không co lại */
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-title .bot-icon {
+            font-size: 18px;
+            /* Giả lập icon bot nhỏ */
+            background: linear-gradient(135deg, #4a90e2, #6b43aa);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+        .header-title h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-dark);
+        }
+        .header-title small {
+            font-size: 12px;
+            color: var(--text-light);
+            display: block; /* Cho xuống dòng */
+            margin-top: -2px; /* Điều chỉnh khoảng cách */
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- Vùng Chat --- */
+        .chat-container {
+            flex-grow: 1; /* Lấp đầy không gian còn lại */
+            overflow-y: auto; /* Cho phép cuộn */
+            padding: 15px;
+            background-color: var(--bg-body);
+        }
+        /* Giả lập thanh cuộn như trong ảnh */
+        .chat-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #d8d8d8;
+            border-radius: 10px;
+        }
+
+        .chat-message {
+            display: flex;
+            align-items: flex-end; /* Căn avatar và bubble theo đáy */
+            gap: 10px;
+            margin-bottom: 15px;
+            max-width: 95%;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            flex-shrink: 0;
+            color: var(--text-white);
+        }
+        .bot-avatar {
+            background: linear-gradient(135deg, #4a90e2, #6b43aa);
+        }
+        .user-avatar {
+            background-color: #34c759; /* Màu xanh lá */
+        }
+
+        .message-bubble {
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        /* --- Tin nhắn của Bot --- */
+        .chat-message.bot {
+            /* Mặc định */
+        }
+        .chat-message.bot .message-bubble {
+            background-color: var(--bot-bg);
+            color: var(--text-dark);
+            border-top-left-radius: 5px; /* Bo góc để tạo hiệu ứng "đuôi" */
+        }
+        .chat-message.bot ul {
+            padding-left: 20px;
+            margin: 10px 0 0;
+        }
+        .chat-message.bot li {
+            margin-bottom: 5px;
+        }
+        .spec-item {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 10px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        /* --- Tin nhắn của User --- */
+        .chat-message.user {
+            justify-content: flex-end; /* Đẩy sang phải */
+            margin-left: auto; /* Đảm bảo đẩy sang phải */
+        }
+        .chat-message.user .message-bubble {
+            background-color: var(--primary-blue);
+            color: var(--text-white);
+            border-top-right-radius: 5px; /* Bo góc bên phải */
+        }
+
+        /* --- Gợi ý trả lời --- */
+        .suggested-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            /* Căn lề với tin nhắn bot (avatar 36px + gap 10px) */
+            padding-left: 46px; 
+            margin-top: 10px;
+        }
+        .suggestion-chip {
+            background-color: var(--bot-bg);
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        /* --- Thanh nhập tin nhắn --- */
+        .message-input-bar {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            gap: 10px;
+            background-color: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .input-wrapper {
+            flex-grow: 1;
+            background-color: var(--bot-bg);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+        .input-wrapper input {
+            flex-grow: 1;
+            border: none;
+            background: none;
+            outline: none;
+            height: 44px;
+            font-size: 15px;
+            padding: 0;
+        }
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--primary-blue);
+            color: var(--text-white);
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        /* --- Thanh điều hướng dưới cùng --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 0;
+            flex-shrink: 0;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 10px;
+            font-weight: 500;
+            flex-basis: 0;
+            flex-grow: 1;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+
+        <header class="app-header">
+            <button class="icon-btn">‹</button>
+            <div class="header-title">
+                <div class="bot-icon">🤖</div>
+                <div>
+                    <h3>TechBot AI</h3>
+                    <small>Trợ lý kỹ thuật</small>
+                </div>
+            </div>
+            <button class="icon-btn">⋮</button>
+        </header>
+
+        <main class="chat-container">
+
+            <div class="chat-message bot">
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-bubble">
+                    <p>Xin chào! Tôi là TechBot, trợ lý AI của TechPulse. Tôi có thể giúp bạn:</p>
+                    <ul>
+                        <li>Tư vấn cấu hình máy tính</li>
+                        <li>So sánh linh kiện</li>
+                        <li>Hỗ trợ kỹ thuật</li>
+                        <li>Chẩn đoán lỗi</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chat-message user">
+                <div class="message-bubble">
+                    Tư vấn build gaming 20 triệu
+                </div>
+                <div class="avatar user-avatar">M</div>
+            </div>
+
+            <div class="chat-message bot">
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-bubble">
+                    <p>Với ngân sách 20 triệu, tôi gợi ý cấu hình gaming mạnh mẽ:</p>
+                    <div class="spec-list">
+                        <p class="spec-item"><strong>CPU:</strong> <span>i5-13400F - 5.2M</span></p>
+                        <p class="spec-item"><strong>GPU:</strong> <span>RTX 4060Ti - 12M</span></p>
+                        <p class="spec-item"><strong>RAM:</strong> <span>16GB DDR4 - 1.5M</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggested-replies">
+                <button class="suggestion-chip">Build gaming 15tr</button>
+                <button class="suggestion-chip">Intel vs AMD</button>
+                <button class="suggestion-chip">Máy chậm</button>
+            </div>
+
+        </main>
+
+        <footer class="message-input-bar">
+            <div class="input-wrapper">
+                <input type="text" placeholder="Nhập câu hỏi...">
+            </div>
+            <button class="send-btn">➤</button> 
+        </footer>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item">
+                <span class="icon">🏠</span>
+                <span class="label">Trang chủ</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">💰</span>
+                <span class="label">Mua bán</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <span class="icon">🤖</span>
+                <span class="label">AI Chat</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🔧</span>
+                <span class="label">Sửa chữa</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">📦</span>
+                <span class="label">Sản phẩm</span>
+            </a>
+        </nav>
+
+    </div> </body>
+</html>

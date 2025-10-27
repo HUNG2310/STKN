@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng</title>
+    <style>
+        /* --- Biến màu & Cài đặt chung --- */
+        :root {
+            --primary-blue: #2979ff;
+            --light-blue-bg: #f0f5ff;
+            --text-dark: #222222;
+            --text-light: #666666;
+            --text-price: #2979ff;
+            --text-green: #2e7d32;
+            --bg-body: #f7f8fa;
+            --bg-white: #ffffff;
+            --bg-disabled: #f0f2f5;
+            --border-color: #eeeeee;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+        }
+
+        /* --- Vỏ bọc mô phỏng điện thoại --- */
+        .mobile-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header ứng dụng --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .app-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- Vùng nội dung giỏ hàng (Cuộn) --- */
+        .cart-content {
+            flex-grow: 1; /* Lấp đầy không gian */
+            overflow-y: auto; /* Cho phép cuộn */
+            padding: 15px;
+            background-color: var(--bg-body);
+            /* Thêm đệm đáy để không bị footer và nav che mất */
+            padding-bottom: 200px; 
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        /* Custom checkbox */
+        .custom-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .custom-checkbox:checked {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        .custom-checkbox:checked::after {
+            content: '✓';
+            font-size: 14px;
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .item-image {
+            width: 56px;
+            height: 56px;
+            background: var(--bg-disabled);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            color: #aeb8c3;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            flex-grow: 1; /* Lấp đầy không gian */
+            min-width: 0; /* Giúp text-overflow hoạt động */
+        }
+        .item-info h4 {
+            margin: 0 0 3px;
+            font-size: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-info p {
+            margin: 0 0 5px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        .item-info .price {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-price);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .quantity-control button {
+            background: var(--bg-disabled);
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-dark);
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+        }
+        .quantity-control button:first-child { border-radius: 7px 0 0 7px; }
+        .quantity-control button:last-child { border-radius: 0 7px 7px 0; }
+        .quantity-control span {
+            font-size: 15px;
+            font-weight: 600;
+            padding: 0 12px;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        /* Trạng thái disabled */
+        .cart-item.disabled {
+            opacity: 0.6;
+        }
+        .cart-item.disabled .quantity-control button,
+        .cart-item.disabled .custom-checkbox {
+            background-color: var(--bg-disabled);
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        /* --- Footer (Thanh toán) --- */
+        .checkout-footer {
+            position: fixed;
+            bottom: 58px; /* Chiều cao của bottom-nav */
+            left: 0;
+            right: 0;
+            max-width: 450px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            padding: 15px;
+            flex-shrink: 0;
+            z-index: 5;
+        }
+        .summary {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .summary-row .label {
+            color: var(--text-light);
+        }
+        .summary-row .label small {
+            font-weight: 400;
+        }
+        .summary-row .value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .summary-row .value.free {
+            color: var(--text-green);
+        }
+        .summary-row.total {
+            font-size: 16px;
+        }
+        .summary-row.total .label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .summary-row.total .value {
+            font-size: 18px;
+            color: var(--text-price);
+        }
+        .btn-checkout {
+            width: 100%;
+            background-color: var(--primary-blue);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- Thanh điều hướng dưới cùng --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 450px; 
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 0;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 10px;
+            font-weight: 500;
+            flex-basis: 0;
+            flex-grow: 1;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active { /* Trong ảnh không có item nào active */
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <header class="app-header">
+            <button class="icon-btn">‹</button>
+            <h2>Giỏ hàng (3)</h2>
+            <button class="icon-btn">🗑️</button>
+        </header>
+
+        <main class="cart-content">
+            
+            <article class="cart-item">
+                <input type="checkbox" class="custom-checkbox" checked>
+                <div class="item-image">💻</div>
+                <div class="item-info">
+                    <h4>Intel Core i7-13700K</h4>
+                    <p>CPU Gaming cao cấp</p>
+                    <span class="price">12.500.000đ</span>
+                </div>
+                <div class="quantity-control">
+                    <button type="button">−</button>
+                    <span>1</span>
+                    <button type="button">+</button>
+                </div>
+            </article>
+            
+            <article class="cart-item">
+                <input type="checkbox" class="custom-checkbox" checked>
+                <div class="item-image">🎮</div>
+                <div class="item-info">
+                    <h4>RTX 4070 Ti</h4>
+                    <p>Card đồ họa gaming</p>
+                    <span class="price">18.900.000đ</span>
+                </div>
+                <div class="quantity-control">
+                    <button type="button">−</button>
+                    <span>1</span>
+                    <button type="button">+</button>
+                </div>
+            </article>
+
+            <article class="cart-item disabled">
+                <input type="checkbox" class="custom-checkbox" disabled>
+                <div class="item-image">🔧</div>
+                <div class="item-info">
+                    <h4>Corsair 32GB RAM</h4>
+                    <p>DDR5 5600 RGB</p>
+                    <span class="price">4.200.000đ</span>
+                </div>
+                <div class="quantity-control">
+                    <button type="button" disabled>−</button>
+                    <span>1</span>
+                    <button type="button" disabled>+</button>
+                </div>
+            </article>
+            
+        </main>
+
+        <footer class="checkout-footer">
+            <div class="summary">
+                <div class="summary-row">
+                    <span class="label">Tạm tính <small>(2 sản phẩm):</small></span>
+                    <span class="value">31.400.000đ</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Phí vận chuyển:</span>
+                    <span class="value free">Miễn phí</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Tổng cộng:</span>
+                    <span class="value">31.400.000đ</span>
+                </div>
+            </div>
+            <button class="btn-checkout">Thanh toán (2)</button>
+        </footer>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item">
+                <span class="icon">🏠</span>
+                <span class="label">Trang chủ</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">💰</span>
+                <span class="label">Mua bán</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🤖</span>
+                <span class="label">AI Chat</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🔧</span>
+                <span class="label">Sửa chữa</span>
+            </a>
+            <a href="#" class="nav-item"> <span class="icon">📦</span>
+                <span class="label">Sản phẩm</span>
+            </a>
+        </nav>
+
+    </div> </body>
+</html>

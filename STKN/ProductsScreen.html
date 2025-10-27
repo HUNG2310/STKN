@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linh kiện PC</title>
+    <style>
+        /* --- Biến màu & Cài đặt chung --- */
+        :root {
+            --primary-blue: #2979ff;
+            --bg-body: #f7f8fa; /* Màu nền chính (rất nhạt) */
+            --bg-white: #ffffff;
+            --bg-card-icon: #f0f2f5; /* Màu nền khu vực icon */
+            --text-dark: #222222;
+            --text-light: #666666;
+            --text-price: #2979ff; /* Giá màu xanh */
+            --star-yellow: #f5a623;
+            --border-color: #eeeeee;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+        }
+
+        /* --- Vỏ bọc mô phỏng điện thoại --- */
+        .mobile-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: var(--bg-white);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Quan trọng: để chia header, content, footer */
+            overflow: hidden;
+        }
+
+        /* --- Header ứng dụng --- */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0; /* Không co lại */
+        }
+        .app-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- Thanh Filter (Tab) --- */
+        .filter-tabs {
+            display: flex;
+            overflow-x: auto; /* Cho phép cuộn ngang */
+            padding: 15px;
+            gap: 10px;
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0; /* Không co lại */
+        }
+        /* Ẩn thanh cuộn */
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            background-color: var(--bg-body);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+            white-space: nowrap; /* Ngăn chữ xuống dòng */
+            cursor: pointer;
+        }
+        .tab.active {
+            background-color: var(--primary-blue);
+            color: var(--bg-white);
+        }
+        
+        /* --- Vùng Lưới sản phẩm --- */
+        .product-grid-container {
+            flex-grow: 1; /* Lấp đầy không gian còn lại */
+            overflow-y: auto; /* Chỉ cuộn vùng này */
+            padding: 15px;
+            background-color: var(--bg-body);
+            
+            /* Tạo lưới 2 cột */
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .product-card {
+            background-color: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-icon-bg {
+            background-color: var(--bg-card-icon);
+            border-radius: 10px;
+            height: 120px; /* Chiều cao cố định cho vùng icon */
+            display: grid;
+            place-items: center;
+            margin-bottom: 12px;
+        }
+        .product-icon-bg .icon {
+            font-size: 48px;
+            color: #aeb8c3; /* Màu icon xám nhạt */
+        }
+
+        .product-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 4px;
+            color: var(--text-dark);
+        }
+        .product-card p {
+            font-size: 12px;
+            color: var(--text-light);
+            margin: 0 0 10px;
+            /* Đảm bảo chiều cao đồng đều */
+            min-height: 1.5em; 
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto; /* Đẩy footer xuống đáy card */
+        }
+        .card-footer .price {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-price);
+        }
+        .card-footer .rating {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+        .card-footer .rating span {
+            color: var(--star-yellow);
+        }
+
+        /* --- Thanh điều hướng dưới cùng --- */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--bg-white);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 0;
+            flex-shrink: 0; /* Không co lại */
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 10px;
+            font-weight: 500;
+            flex-basis: 0;
+            flex-grow: 1;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <header class="app-header">
+            <button class="icon-btn">‹</button>
+            <h2>Linh kiện PC</h2>
+            <button class="icon-btn">♡</button> </header>
+
+        <section class="filter-tabs">
+            <button class="tab active">Tất cả</button>
+            <button class="tab">CPU</button>
+            <button class="tab">GPU</button>
+            <button class="tab">RAM</button>
+            <button class="tab">SSD</button>
+            <button class="tab">Mainboard</button>
+            <button class="tab">Nguồn</button>
+        </section>
+
+        <main class="product-grid-container">
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">💻</span>
+                </div>
+                <h4>Intel i7-13700K</h4>
+                <p>16 nhân, 24 luồng</p>
+                <div class="card-footer">
+                    <span class="price">12.5M</span>
+                    <span class="rating"><span>⭐</span> 4.8</span>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">🎮</span>
+                </div>
+                <h4>RTX 4070 Ti</h4>
+                <p>12GB GDDR6X</p>
+                <div class="card-footer">
+                    <span class="price">18.3M</span>
+                    <span class="rating"><span>⭐</span> 4.9</span>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">🔧</span>
+                </div>
+                <h4>Corsair 32GB</h4>
+                <p>DDR5 5600 Mhz</p>
+                <div class="card-footer">
+                    <span class="price">4.2M</span>
+                    <span class="rating"><span>⭐</span> 4.7</span>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">💾</span>
+                </div>
+                <h4>Samsung 980 Pro</h4>
+                <p>1TB NVMe Gen4</p>
+                <div class="card-footer">
+                    <span class="price">2.8M</span>
+                    <span class="rating"><span>⭐</span> 4.6</span>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">🔌</span>
+                </div>
+                <h4>Corsair 750W</h4>
+                <p>Nguồn 80+ Gold</p>
+                <div class="card-footer">
+                    <span class="price">2.1M</span>
+                    <span class="rating"><span>⭐</span> 4.8</span>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-icon-bg">
+                    <span class="icon">🌀</span>
+                </div>
+                <h4>Noctua NH-D15</h4>
+                <p>Tản nhiệt khí</p>
+                <div class="card-footer">
+                    <span class="price">2.5M</span>
+                    <span class="rating"><span>⭐</span> 5.0</span>
+                </div>
+            </article>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item">
+                <span class="icon">🏠</span>
+                <span class="label">Trang chủ</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">💰</span>
+                <span class="label">Mua bán</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🤖</span>
+                <span class="label">AI Chat</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">🔧</span>
+                <span class="label">Sửa chữa</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <span class="icon">📦</span>
+                <span class="label">Sản phẩm</span>
+            </a>
+        </nav>
+
+    </div> </body>
+</html>
